@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Simple Blog</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
+
+  <body>
+    <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
+      <header style="border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 30px;">
+        <h1 style="margin: 0;"><%= link_to "Simple Blog", root_path, style: "text-decoration: none; color: #333;" %></h1>
+        <nav style="margin-top: 10px;">
+          <%= link_to "All Posts", posts_path, style: "margin-right: 15px; text-decoration: none; color: #0066cc;" %>
+          <%= link_to "New Post", new_post_path, style: "text-decoration: none; color: #0066cc;" %>
+        </nav>
+      </header>
+
+      <% if notice %>
+        <div style="background-color: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+          <%= notice %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </div>
+  </body>
+</html>
+
+

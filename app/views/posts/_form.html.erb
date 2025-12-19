@@ -1,0 +1,81 @@
+<%= form_with model: @post, local: true do |form| %>
+  <% if @post.errors.any? %>
+    <div style="background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+      <h4 style="margin-top: 0;">Please fix the following errors:</h4>
+      <ul style="margin-bottom: 0;">
+        <% @post.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div style="margin-bottom: 15px;">
+    <%= form.label :title, style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
+    <%= form.text_field :title, style: "width: 100%; padding: 8px; font-size: 16px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;" %>
+  </div>
+
+  <div style="margin-bottom: 15px;">
+    <%= form.label :body, style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
+    <%= form.text_area :body, rows: 10, style: "width: 100%; padding: 8px; font-size: 16px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-family: inherit;" %>
+  </div>
+
+  <div style="margin-bottom: 15px;">
+    <%= form.label :published_at, "Publish Date & Time (leave blank to publish immediately)", style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
+    <% 
+      # Convert published_at from UTC to browser's local time for display
+      # We'll use JavaScript to handle the conversion properly
+      utc_published_at = @post.published_at.present? ? @post.published_at.utc : nil
+      # Format for datetime-local input: "YYYY-MM-DDTHH:MM" (will be converted by JS)
+      formatted_time = utc_published_at ? utc_published_at.strftime("%Y-%m-%dT%H:%M") : nil
+    %>
+    <%= form.datetime_local_field :published_at, value: formatted_time, id: "published_at_field", style: "width: 100%; padding: 8px; font-size: 16px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;" %>
+    
+    <script>
+      (function() {
+        
+        // Convert UTC time to browser's local time for display in the form
+        <% if utc_published_at %>
+          const utcTime = new Date('<%= utc_published_at.iso8601 %>');
+          const localTime = new Date(utcTime.getTime() - (utcTime.getTimezoneOffset() * 60000));
+          const year = localTime.getFullYear();
+          const month = String(localTime.getMonth() + 1).padStart(2, '0');
+          const day = String(localTime.getDate()).padStart(2, '0');
+          const hours = String(localTime.getHours()).padStart(2, '0');
+          const minutes = String(localTime.getMinutes()).padStart(2, '0');
+          document.getElementById('published_at_field').value = year + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
+        <% end %>
+        
+        // Convert browser's local datetime to UTC before sending to backend
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+          const localTimeInput = document.getElementById('published_at_field');
+          
+          if (localTimeInput.value) {
+            // Parse the local time input (browser's local timezone)
+            // datetime-local gives us "YYYY-MM-DDTHH:MM" in local time
+            const localTimeString = localTimeInput.value;
+            // Create Date object - JavaScript interprets this as local time
+            const localDate = new Date(localTimeString);
+            
+            // Convert local time to UTC
+            // Use toISOString() to get UTC representation, then extract date-time part
+            const utcISOString = localDate.toISOString();
+            // Extract "YYYY-MM-DDTHH:MM:SS" from ISO string (remove the 'Z' and milliseconds)
+            const utcDateTimeString = utcISOString.substring(0, 19);
+            
+            // Update the field with UTC datetime string
+            localTimeInput.value = utcDateTimeString;
+          }
+        });
+      })();
+    </script>
+  </div>
+
+  <div>
+    <%= form.submit style: "background-color: #0066cc; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;" %>
+    <%= link_to "Cancel", posts_path, style: "margin-left: 10px; text-decoration: none; color: #666;" %>
+  </div>
+<% end %>
+
+

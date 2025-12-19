@@ -1,0 +1,74 @@
+<div style="border: 1px solid #ddd; padding: 20px; border-radius: 4px;">
+  <h1 style="margin-top: 0;"><%= @post.title %></h1>
+  
+  <div style="margin-bottom: 20px; color: #666; font-size: 0.9em;">
+    <% if @post.published_at %>
+      <span id="published_time_display">
+        Published: <span id="published_local_time"></span>
+      </span>
+      <script>
+        (function() {
+          // Backend sends UTC time, convert to browser's local timezone for display
+          const utcTime = new Date('<%= @post.published_at.utc.iso8601 %>');
+          const localTimeStr = utcTime.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short'
+          });
+          document.getElementById('published_local_time').textContent = localTimeStr;
+        })();
+      </script>
+    <% else %>
+      <span id="created_time_display">
+        Created: <span id="created_local_time"></span>
+      </span>
+      <script>
+        (function() {
+          // Backend sends UTC time, convert to browser's local timezone for display
+          const utcTime = new Date('<%= @post.created_at.utc.iso8601 %>');
+          const localTimeStr = utcTime.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short'
+          });
+          document.getElementById('created_local_time').textContent = localTimeStr;
+        })();
+      </script>
+    <% end %>
+    <% if @post.updated_at != @post.created_at %>
+      <span id="updated_time_display">
+        | Updated: <span id="updated_local_time"></span>
+      </span>
+      <script>
+        (function() {
+          // Backend sends UTC time, convert to browser's local timezone for display
+          const utcTime = new Date('<%= @post.updated_at.utc.iso8601 %>');
+          const localTimeStr = utcTime.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short'
+          });
+          document.getElementById('updated_local_time').textContent = localTimeStr;
+        })();
+      </script>
+    <% end %>
+  </div>
+
+  <div style="line-height: 1.6; white-space: pre-wrap;"><%= @post.body %></div>
+
+  <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
+    <%= link_to "Edit", edit_post_path(@post), style: "margin-right: 15px; text-decoration: none; color: #0066cc;" %>
+    <%= link_to "Back to All Posts", posts_path, style: "text-decoration: none; color: #0066cc;" %>
+  </div>
+</div>
+
+
